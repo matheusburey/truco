@@ -1,0 +1,19 @@
+# Backend
+backend/bin/
+
+# Web
+web/node_modules/
+web/dist/
+
+# Mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+
+# OS
+.DS_Store
+
+
+# IA AGENT
+.agents
+.claude
