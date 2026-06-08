@@ -12,6 +12,7 @@ const router = createRouter({
       path: '/',
       name: 'Home',
       component: HomeView,
+      meta: { guestOnly: true },
     },
     {
       path: '/register',
@@ -46,12 +47,12 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const authStore = useAuthStore()
 
   // Inicializa sessão a partir do localStorage (idempotente)
   if (!authStore.isAuthenticated) {
-    authStore.initSession()
+    await authStore.initSession()
   }
 
   // Rota protegida: precisa estar logado

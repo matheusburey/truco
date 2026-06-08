@@ -28,6 +28,13 @@ vi.stubGlobal('localStorage', mockLocalStorage)
 // Mock fetch
 global.fetch = vi.fn()
 
+// Mock router
+vi.mock('@/router', () => ({
+  default: {
+    push: vi.fn().mockResolvedValue(undefined),
+  },
+}))
+
 describe('useAuthStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -216,7 +223,7 @@ describe('useAuthStore', () => {
       await store.login('john@example.com', 'password123')
       expect(store.isAuthenticated).toBe(true)
 
-      store.logout()
+      await store.logout()
 
       expect(store.accessToken).toBeNull()
       expect(store.refreshToken).toBeNull()
@@ -240,16 +247,24 @@ describe('useAuthStore', () => {
       await store.login('john@example.com', 'password123')
       expect(localStorage.getItem('auth_access_token')).toBeTruthy()
 
-      store.logout()
+      await store.logout()
 
       expect(localStorage.getItem('auth_access_token')).toBeNull()
       expect(localStorage.getItem('auth_refresh_token')).toBeNull()
       expect(localStorage.getItem('auth_player')).toBeNull()
     })
+
+    it('should attempt redirection when requested', async () => {
+      const store = useAuthStore()
+      await store.logout(true)
+
+      const router = (await import('@/router')).default
+      expect(router.push).toHaveBeenCalledWith({ name: 'Home' })
+    })
   })
 
   describe('initSession', () => {
-    it('should load tokens from localStorage on initialization', () => {
+    it('should load tokens from localStorage on initialization', async () => {
       const store = useAuthStore()
       const player = {
         player_id: 'player123',
@@ -262,7 +277,7 @@ describe('useAuthStore', () => {
       localStorage.setItem('auth_refresh_token', 'refresh_token_123')
       localStorage.setItem('auth_player', JSON.stringify(player))
 
-      store.initSession()
+      await store.initSession()
 
       expect(store.accessToken).toBe('access_token_123')
       expect(store.refreshToken).toBe('refresh_token_123')
@@ -270,9 +285,9 @@ describe('useAuthStore', () => {
       expect(store.isAuthenticated).toBe(true)
     })
 
-    it('should handle missing tokens gracefully', () => {
+    it('should handle missing tokens gracefully', async () => {
       const store = useAuthStore()
-      store.initSession()
+      await store.initSession()
 
       expect(store.accessToken).toBeNull()
       expect(store.refreshToken).toBeNull()
@@ -280,13 +295,13 @@ describe('useAuthStore', () => {
       expect(store.isAuthenticated).toBe(false)
     })
 
-    it('should logout on invalid stored player data', () => {
+    it('should logout on invalid stored player data', async () => {
       const store = useAuthStore()
       localStorage.setItem('auth_access_token', 'access_token_123')
       localStorage.setItem('auth_refresh_token', 'refresh_token_123')
       localStorage.setItem('auth_player', 'invalid json')
 
-      store.initSession()
+      await store.initSession()
 
       expect(store.accessToken).toBeNull()
       expect(store.refreshToken).toBeNull()
@@ -507,7 +522,7 @@ describe('useAuthStore', () => {
       store = useAuthStore()
       expect(store.isAuthenticated).toBe(false) // Not initialized yet
 
-      store.initSession()
+      await store.initSession()
       expect(store.isAuthenticated).toBe(true) // Loaded from localStorage
       expect(store.currentPlayer?.player_id).toBe('player123')
     })

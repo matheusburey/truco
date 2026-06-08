@@ -17,7 +17,7 @@ const handleSubmit = async () => {
   if (!validateAll()) return
 
   try {
-    await authStore.register(values.email, values.password, values.displayName)
+    await authStore.register(values.email!, values.password!, values.displayName!)
     router.push({ name: 'Lobby' })
   } catch {
     // authStore.authError já contém a mensagem de erro

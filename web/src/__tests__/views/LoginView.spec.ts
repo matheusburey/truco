@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import { createPinia } from 'pinia'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
 
@@ -17,9 +18,10 @@ const createTestRouter = () => {
 describe('LoginView', () => {
   it('should render login form', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     expect(wrapper.find('h1').text()).toContain('Sign In')
@@ -28,9 +30,10 @@ describe('LoginView', () => {
 
   it('should have email and password fields', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     const inputs = wrapper.findAll('input')
@@ -44,9 +47,10 @@ describe('LoginView', () => {
 
   it('should not have display name field', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     const inputs = wrapper.findAll('input')
@@ -57,9 +61,10 @@ describe('LoginView', () => {
 
   it('should validate empty email', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -73,9 +78,10 @@ describe('LoginView', () => {
 
   it('should validate email format', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -89,9 +95,10 @@ describe('LoginView', () => {
 
   it('should validate empty password', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -105,9 +112,10 @@ describe('LoginView', () => {
 
   it('should validate password length', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -127,10 +135,11 @@ describe('LoginView', () => {
         { path: '/register', component: RegisterView },
       ],
     })
+    const pinia = createPinia()
 
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -141,9 +150,10 @@ describe('LoginView', () => {
 
   it('should apply design tokens styling', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     const formContainer = wrapper.find('.form-container')

@@ -28,7 +28,6 @@ export function useFormValidation(rules: ValidationRules) {
 
   const validateField = (field: string) => {
     if (field in rules) {
-      if (!rules[field] || !values[field]) return
       const error = rules[field](values[field])
       errors[field] = error || ''
     }

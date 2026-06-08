@@ -27,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
   const refreshToken = ref<string | null>(null)
   const isAuthenticating = ref(false)
   const authError = ref<string | null>(null)
+  const refreshPromise = ref<Promise<boolean> | null>(null)
 
   // Getters
   const isAuthenticated = computed(() => !!accessToken.value && !!currentPlayer.value)
@@ -70,6 +71,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     if (accessToken.value) {
+      // Proactive refresh if token is about to expire
+      if (isTokenExpired()) {
+        const refreshed = await refreshAccessToken()
+        if (!refreshed) {
+          await logout(true)
+          throw new Error('Session expired. Please login again.')
+        }
+      }
       headers['Authorization'] = `Bearer ${accessToken.value}`
     }
 
@@ -78,15 +87,15 @@ export const useAuthStore = defineStore('auth', () => {
       headers,
     })
 
-    // Handle 401 - try to refresh token
+    // Handle 401 - try to refresh token (fallback if proactive check missed it)
     if (response.status === 401 && accessToken.value) {
       const refreshed = await refreshAccessToken()
       if (refreshed) {
         // Retry original request with new token
         return apiCall(url, options)
       } else {
-        // Refresh failed, logout
-        logout()
+        // Refresh failed, logout and redirect
+        await logout(true)
         throw new Error('Session expired. Please login again.')
       }
     }
@@ -101,37 +110,47 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Actions
   const refreshAccessToken = async (): Promise<boolean> => {
+    if (refreshPromise.value) {
+      return refreshPromise.value
+    }
+
     if (!refreshToken.value) {
       return false
     }
 
-    try {
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          refresh_token: refreshToken.value,
-        }),
-      })
+    refreshPromise.value = (async () => {
+      try {
+        const response = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            refresh_token: refreshToken.value,
+          }),
+        })
 
-      if (!response.ok) {
+        if (!response.ok) {
+          return false
+        }
+
+        const data = await response.json()
+        accessToken.value = data.access_token
+        refreshToken.value = data.refresh_token
+        setTokenExpiry()
+
+        localStorage.setItem(STORAGE_ACCESS_TOKEN, data.access_token)
+        localStorage.setItem(STORAGE_REFRESH_TOKEN, data.refresh_token)
+
+        return true
+      } catch (error) {
         return false
+      } finally {
+        refreshPromise.value = null
       }
+    })()
 
-      const data = await response.json()
-      accessToken.value = data.access_token
-      refreshToken.value = data.refresh_token
-      setTokenExpiry()
-
-      localStorage.setItem(STORAGE_ACCESS_TOKEN, data.access_token)
-      localStorage.setItem(STORAGE_REFRESH_TOKEN, data.refresh_token)
-
-      return true
-    } catch (error) {
-      return false
-    }
+    return refreshPromise.value
   }
 
   const login = async (email: string, password: string): Promise<void> => {
@@ -210,7 +229,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  const logout = (): void => {
+  const logout = async (redirect = false): Promise<void> => {
     accessToken.value = null
     refreshToken.value = null
     currentPlayer.value = null
@@ -220,9 +239,18 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(STORAGE_REFRESH_TOKEN)
     localStorage.removeItem(STORAGE_PLAYER)
     localStorage.removeItem(STORAGE_TOKEN_EXPIRES)
+
+    if (redirect) {
+      try {
+        const router = (await import('@/router')).default
+        await router.push({ name: 'Home' })
+      } catch (error) {
+        console.error('Failed to redirect after logout:', error)
+      }
+    }
   }
 
-  const initSession = (): void => {
+  const initSession = async (): Promise<void> => {
     const storedAccessToken = localStorage.getItem(STORAGE_ACCESS_TOKEN)
     const storedRefreshToken = localStorage.getItem(STORAGE_REFRESH_TOKEN)
     const storedPlayer = localStorage.getItem(STORAGE_PLAYER)
@@ -234,7 +262,7 @@ export const useAuthStore = defineStore('auth', () => {
         currentPlayer.value = JSON.parse(storedPlayer)
       } catch (error) {
         // Invalid stored player data, clear session
-        logout()
+        await logout()
       }
     }
   }

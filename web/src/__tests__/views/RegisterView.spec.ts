@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import { createPinia } from 'pinia'
 import RegisterView from '@/views/RegisterView.vue'
 import LoginView from '@/views/LoginView.vue'
 
@@ -17,9 +18,10 @@ const createTestRouter = () => {
 describe('RegisterView', () => {
   it('should render registration form', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     expect(wrapper.find('h1').text()).toContain('Create Account')
@@ -28,9 +30,10 @@ describe('RegisterView', () => {
 
   it('should have all required form fields', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     const inputs = wrapper.findAll('input')
@@ -46,9 +49,10 @@ describe('RegisterView', () => {
 
   it('should show validation errors on invalid input', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -65,9 +69,10 @@ describe('RegisterView', () => {
 
   it('should validate empty display name', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -81,9 +86,10 @@ describe('RegisterView', () => {
 
   it('should validate email format', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -97,9 +103,10 @@ describe('RegisterView', () => {
 
   it('should validate password length', async () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -119,10 +126,11 @@ describe('RegisterView', () => {
         { path: '/login', component: LoginView },
       ],
     })
+    const pinia = createPinia()
 
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -133,9 +141,10 @@ describe('RegisterView', () => {
 
   it('should have submit button', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
 
@@ -145,9 +154,10 @@ describe('RegisterView', () => {
 
   it('should apply design tokens styling', () => {
     const router = createTestRouter()
+    const pinia = createPinia()
     const wrapper = mount(RegisterView, {
       global: {
-        plugins: [router],
+        plugins: [router, pinia],
       },
     })
     const formContainer = wrapper.find('.form-container')

@@ -12,7 +12,7 @@ app.use(pinia)
 
 // Initialize auth session from localStorage
 const authStore = useAuthStore()
-authStore.initSession()
+await authStore.initSession()
 
 app.use(router)
 
