@@ -21,6 +21,7 @@ const handleCreateRoom = async () => {
     router.push({ name: 'Room', params: { code: lobbyStore.currentRoom!.room_code } })
   } catch (error) {
     // Error is handled by the store
+    console.error('Failed to create room:', error)
   }
 }
 
@@ -63,11 +64,7 @@ const handleLogout = () => {
           <div class="cta-icon">🎮</div>
           <h2 class="cta-title">Create Room</h2>
           <p class="cta-description">Start a new game with friends using a room code</p>
-          <button
-            class="btn-primary"
-            @click="showCreateModal = true"
-            :disabled="lobbyStore.isCreatingRoom"
-          >
+          <button class="btn-primary" @click="showCreateModal = true" :disabled="lobbyStore.isCreatingRoom">
             {{ lobbyStore.isCreatingRoom ? 'Creating...' : 'Create Room' }}
           </button>
         </div>
@@ -77,11 +74,7 @@ const handleLogout = () => {
           <div class="cta-icon">🔗</div>
           <h2 class="cta-title">Join Room</h2>
           <p class="cta-description">Join an existing game using a room code</p>
-          <button
-            class="btn-primary"
-            @click="showJoinModal = true"
-            :disabled="lobbyStore.isJoiningRoom"
-          >
+          <button class="btn-primary" @click="showJoinModal = true" :disabled="lobbyStore.isJoiningRoom">
             {{ lobbyStore.isJoiningRoom ? 'Joining...' : 'Join Room' }}
           </button>
         </div>
@@ -99,21 +92,11 @@ const handleLogout = () => {
         <div class="modal-body">
           <div class="mode-selector">
             <label class="mode-option">
-              <input
-                type="radio"
-                v-model="selectedMode"
-                value="1v1"
-                :disabled="lobbyStore.isCreatingRoom"
-              />
+              <input type="radio" v-model="selectedMode" value="1v1" :disabled="lobbyStore.isCreatingRoom" />
               <span class="mode-label">1v1 (2 players)</span>
             </label>
             <label class="mode-option">
-              <input
-                type="radio"
-                v-model="selectedMode"
-                value="2v2"
-                :disabled="lobbyStore.isCreatingRoom"
-              />
+              <input type="radio" v-model="selectedMode" value="2v2" :disabled="lobbyStore.isCreatingRoom" />
               <span class="mode-label">2v2 (4 players)</span>
             </label>
           </div>
@@ -124,18 +107,10 @@ const handleLogout = () => {
         </div>
 
         <div class="modal-footer">
-          <button
-            class="btn-secondary"
-            @click="showCreateModal = false"
-            :disabled="lobbyStore.isCreatingRoom"
-          >
+          <button class="btn-secondary" @click="showCreateModal = false" :disabled="lobbyStore.isCreatingRoom">
             Cancel
           </button>
-          <button
-            class="btn-primary"
-            @click="handleCreateRoom"
-            :disabled="lobbyStore.isCreatingRoom"
-          >
+          <button class="btn-primary" @click="handleCreateRoom" :disabled="lobbyStore.isCreatingRoom">
             {{ lobbyStore.isCreatingRoom ? 'Creating...' : 'Create' }}
           </button>
         </div>
@@ -153,16 +128,9 @@ const handleLogout = () => {
         <div class="modal-body">
           <div class="form-group">
             <label for="room-code" class="form-label">Room Code</label>
-            <input
-              id="room-code"
-              v-model="joinCode"
-              type="text"
-              class="form-input"
-              placeholder="Enter the 6-character room code"
-              maxlength="6"
-              :disabled="lobbyStore.isJoiningRoom"
-              @keyup.enter="handleJoinRoom"
-            />
+            <input id="room-code" v-model="joinCode" type="text" class="form-input"
+              placeholder="Enter the 6-character room code" maxlength="6" :disabled="lobbyStore.isJoiningRoom"
+              @keyup.enter="handleJoinRoom" />
             <p class="form-hint">Ask your friend for the room code</p>
           </div>
 
@@ -172,18 +140,10 @@ const handleLogout = () => {
         </div>
 
         <div class="modal-footer">
-          <button
-            class="btn-secondary"
-            @click="showJoinModal = false"
-            :disabled="lobbyStore.isJoiningRoom"
-          >
+          <button class="btn-secondary" @click="showJoinModal = false" :disabled="lobbyStore.isJoiningRoom">
             Cancel
           </button>
-          <button
-            class="btn-primary"
-            @click="handleJoinRoom"
-            :disabled="!joinCode || lobbyStore.isJoiningRoom"
-          >
+          <button class="btn-primary" @click="handleJoinRoom" :disabled="!joinCode || lobbyStore.isJoiningRoom">
             {{ lobbyStore.isJoiningRoom ? 'Joining...' : 'Join' }}
           </button>
         </div>

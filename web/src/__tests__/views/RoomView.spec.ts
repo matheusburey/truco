@@ -49,7 +49,7 @@ const createTestRouter = () => {
         component: { template: '<div>Lobby</div>' },
       },
       {
-        path: '/game',
+        path: '/game/:code',
         component: { template: '<div>Game</div>' },
       },
     ],
@@ -78,7 +78,7 @@ describe('RoomView', () => {
       room_code: 'ABC123',
       join_url: 'http://example.com/room/ABC123',
       mode: '1v1',
-      host_id: 'player123',
+      creator_id: 'player123',
       players: [
         {
           seat: 0,
@@ -86,6 +86,7 @@ describe('RoomView', () => {
           display_name: 'Test Player',
         },
       ],
+      status: 'waiting',
     }
   })
 
@@ -275,7 +276,7 @@ describe('RoomView', () => {
     }
 
     const lobbyStore = useLobbyStore()
-    lobbyStore.currentRoom!.host_id = 'player123'
+    lobbyStore.currentRoom!.creator_id = 'player123'
     lobbyStore.currentRoom!.players = [
       {
         seat: 0,
@@ -309,7 +310,7 @@ describe('RoomView', () => {
     }
 
     const lobbyStore = useLobbyStore()
-    lobbyStore.currentRoom!.host_id = 'player123'
+    lobbyStore.currentRoom!.creator_id = 'player123'
     lobbyStore.currentRoom!.players.push({
       seat: 1,
       player_id: 'player456',

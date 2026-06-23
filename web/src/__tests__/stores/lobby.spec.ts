@@ -58,7 +58,11 @@ describe('useLobbyStore', () => {
           room_code: 'ABC123',
           join_url: 'http://example.com/room/ABC123',
           mode: '1v1',
-          players: [],
+          creator_id: 'player123',
+          players: [
+            { seat: 0, player_id: 'player123', display_name: 'Test Player' }
+          ],
+          status: 'waiting',
         }),
       })
 
@@ -67,7 +71,7 @@ describe('useLobbyStore', () => {
       expect(store.currentRoom).toBeDefined()
       expect(store.currentRoom?.room_code).toBe('ABC123')
       expect(store.currentRoom?.mode).toBe('1v1')
-      expect(store.currentRoom?.host_id).toBe('player123')
+      expect(store.currentRoom?.creator_id).toBe('player123')
     })
 
     it('should create a room with 2v2 mode', async () => {
@@ -79,7 +83,11 @@ describe('useLobbyStore', () => {
           room_code: 'XYZ789',
           join_url: 'http://example.com/room/XYZ789',
           mode: '2v2',
-          players: [],
+          creator_id: 'player123',
+          players: [
+            { seat: 0, player_id: 'player123', display_name: 'Test Player' }
+          ],
+          status: 'waiting',
         }),
       })
 
@@ -97,7 +105,11 @@ describe('useLobbyStore', () => {
           room_code: 'ABC123',
           join_url: 'http://example.com/room/ABC123',
           mode: '1v1',
-          players: [],
+          creator_id: 'player123',
+          players: [
+            { seat: 0, player_id: 'player123', display_name: 'Test Player' }
+          ],
+          status: 'waiting',
         }),
       })
 
@@ -121,7 +133,9 @@ describe('useLobbyStore', () => {
                   room_code: 'ABC123',
                   join_url: 'http://example.com/room/ABC123',
                   mode: '1v1',
+                  creator_id: 'player123',
                   players: [],
+                  status: 'waiting',
                 }),
               })
             }, 100)
@@ -158,11 +172,12 @@ describe('useLobbyStore', () => {
           room_code: 'ABC123',
           join_url: 'http://example.com/room/ABC123',
           mode: '1v1',
-          host_id: 'other_player',
+          creator_id: 'other_player',
           players: [
             { seat: 0, player_id: 'other_player', display_name: 'Other Player' },
             { seat: 1, player_id: 'player123', display_name: 'Test Player' },
           ],
+          status: 'waiting',
         }),
       })
 
@@ -185,8 +200,9 @@ describe('useLobbyStore', () => {
                   room_code: 'ABC123',
                   join_url: 'http://example.com/room/ABC123',
                   mode: '1v1',
-                  host_id: 'other_player',
+                  creator_id: 'other_player',
                   players: [],
+                  status: 'waiting',
                 }),
               })
             }, 100)
@@ -220,11 +236,12 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [
           { seat: 0, player_id: 'player123', display_name: 'Test Player' },
           { seat: 1, player_id: 'player456', display_name: 'Other Player' },
         ],
+        status: 'waiting',
       }
 
       ;(global.fetch as any).mockResolvedValueOnce({
@@ -246,8 +263,9 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [{ seat: 0, player_id: 'player123', display_name: 'Test Player' }],
+        status: 'waiting',
       }
 
       ;(global.fetch as any).mockResolvedValueOnce({
@@ -267,8 +285,9 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [{ seat: 0, player_id: 'player123', display_name: 'Test Player' }],
+        status: 'waiting',
       }
 
       expect(store.isHost).toBe(true)
@@ -280,8 +299,9 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'other_player',
+        creator_id: 'other_player',
         players: [{ seat: 0, player_id: 'player123', display_name: 'Test Player' }],
+        status: 'waiting',
       }
 
       expect(store.isHost).toBe(false)
@@ -295,11 +315,12 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [
           { seat: 0, player_id: 'player123', display_name: 'Player 1' },
           { seat: 1, player_id: 'player456', display_name: 'Player 2' },
         ],
+        status: 'waiting',
       }
 
       expect(store.roomFull).toBe(true)
@@ -311,12 +332,13 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '2v2',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: Array.from({ length: 4 }, (_, i) => ({
           seat: i,
           player_id: `player${i}`,
           display_name: `Player ${i}`,
         })),
+        status: 'waiting',
       }
 
       expect(store.roomFull).toBe(true)
@@ -328,8 +350,9 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [{ seat: 0, player_id: 'player123', display_name: 'Player 1' }],
+        status: 'waiting',
       }
 
       expect(store.roomFull).toBe(false)
@@ -343,8 +366,9 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [{ seat: 0, player_id: 'player123', display_name: 'Test Player' }],
+        status: 'waiting',
       }
       store.error = 'Some error'
 
@@ -362,8 +386,9 @@ describe('useLobbyStore', () => {
         room_code: 'ABC123',
         join_url: 'http://example.com/room/ABC123',
         mode: '1v1',
-        host_id: 'player123',
+        creator_id: 'player123',
         players: [{ seat: 0, player_id: 'player123', display_name: 'Test Player' }],
+        status: 'waiting',
       }
 
       ;(global.fetch as any).mockResolvedValue({
@@ -372,11 +397,12 @@ describe('useLobbyStore', () => {
           room_code: 'ABC123',
           join_url: 'http://example.com/room/ABC123',
           mode: '1v1',
-          host_id: 'player123',
+          creator_id: 'player123',
           players: [
             { seat: 0, player_id: 'player123', display_name: 'Test Player' },
             { seat: 1, player_id: 'player456', display_name: 'Other Player' },
           ],
+          status: 'waiting',
         }),
       })
 

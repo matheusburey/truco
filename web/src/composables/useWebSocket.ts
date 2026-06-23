@@ -20,6 +20,7 @@ const WS_TIMEOUT = 5000 // 5 seconds to establish connection
 export function useWebSocket() {
   const authStore = useAuthStore()
   const ws = ref<WebSocket | null>(null)
+  const isClosing = ref(false)
   const state = ref<WebSocketState>({
     connected: false,
     reconnecting: false,
@@ -37,6 +38,23 @@ export function useWebSocket() {
       return
     }
 
+    // Prevent multiple connections
+    if (ws.value && (ws.value.readyState === WebSocket.OPEN || ws.value.readyState === WebSocket.CONNECTING)) {
+      return
+    }
+
+    // Clean up any existing stale connection
+    if (ws.value) {
+      isClosing.value = true
+      ws.value.onopen = null
+      ws.value.onmessage = null
+      ws.value.onerror = null
+      ws.value.onclose = null
+      ws.value.close()
+      ws.value = null
+    }
+
+    isClosing.value = false
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
     const host = window.location.host
     const url = `${protocol}//${host}/ws?token=${authStore.accessToken}&room=${roomCode}`
@@ -46,6 +64,7 @@ export function useWebSocket() {
 
       connectionTimeout = setTimeout(() => {
         if (ws.value?.readyState === WebSocket.CONNECTING) {
+          isClosing.value = true
           ws.value?.close()
           state.value.error = 'Connection timeout'
         }
@@ -79,7 +98,11 @@ export function useWebSocket() {
       ws.value.onclose = () => {
         if (connectionTimeout) clearTimeout(connectionTimeout)
         state.value.connected = false
-        attemptReconnect(roomCode)
+        
+        // Only reconnect if not intentionally closing
+        if (!isClosing.value) {
+          attemptReconnect(roomCode)
+        }
       }
     } catch (error) {
       state.value.error = error instanceof Error ? error.message : 'Failed to connect'
@@ -124,6 +147,7 @@ export function useWebSocket() {
   }
 
   const disconnect = () => {
+    isClosing.value = true
     if (reconnectTimeout) clearTimeout(reconnectTimeout)
     if (connectionTimeout) clearTimeout(connectionTimeout)
     if (ws.value) {

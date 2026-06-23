@@ -12,7 +12,7 @@ export interface Room {
   room_code: string
   join_url: string
   mode: '1v1' | '2v2'
-  host_id: string
+  creator_id: string
   players: RoomPlayer[]
 }
 
@@ -29,7 +29,7 @@ export const useLobbyStore = defineStore('lobby', () => {
   // Getters
   const isHost = computed(() => {
     if (!currentRoom.value || !authStore.currentPlayer) return false
-    return currentRoom.value.host_id === authStore.currentPlayer.player_id
+    return currentRoom.value.creator_id === authStore.currentPlayer.player_id
   })
 
   const roomFull = computed(() => {
@@ -44,24 +44,10 @@ export const useLobbyStore = defineStore('lobby', () => {
     error.value = null
 
     try {
-      const response = await authStore.apiCall('/api/rooms', {
+      currentRoom.value = await authStore.apiCall('/api/rooms', {
         method: 'POST',
         body: JSON.stringify({ mode }),
       })
-
-      currentRoom.value = {
-        room_code: response.room_code,
-        join_url: response.join_url,
-        mode,
-        host_id: authStore.currentPlayer!.player_id,
-        players: [
-          {
-            seat: 0,
-            player_id: authStore.currentPlayer!.player_id,
-            display_name: authStore.currentPlayer!.display_name,
-          },
-        ],
-      }
 
       // Start polling for player updates
       startPolling()
@@ -78,17 +64,9 @@ export const useLobbyStore = defineStore('lobby', () => {
     error.value = null
 
     try {
-      const response = await authStore.apiCall(`/api/rooms/${code}/join`, {
+      currentRoom.value = await authStore.apiCall(`/api/rooms/${code}/join`, {
         method: 'POST',
       })
-
-      currentRoom.value = {
-        room_code: response.room_code,
-        join_url: response.join_url,
-        mode: response.mode,
-        host_id: response.host_id || '', // Will be set from response
-        players: response.players || [],
-      }
 
       // Start polling for player updates
       startPolling()
@@ -129,6 +107,7 @@ export const useLobbyStore = defineStore('lobby', () => {
 
         if (currentRoom.value) {
           currentRoom.value.players = response.players || []
+          currentRoom.value.status = response.status || 'waiting'
         }
       } catch (err) {
         // Polling errors are not critical, but we could log them

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, computed } from 'vue'
+import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useLobbyStore } from '@/stores/lobby'
 
@@ -9,6 +9,14 @@ const lobbyStore = useLobbyStore()
 
 const copySuccess = ref<'code' | 'link' | null>(null)
 
+// Watch for game start to redirect non-host players
+watch(() => lobbyStore.currentRoom?.status, (newStatus) => {
+  if (newStatus === 'started') {
+    const code = route.params.code as string
+    router.push(`/game/${code}`)
+  }
+})
+
 // Fetch room data when component mounts
 onMounted(async () => {
   const code = route.params.code as string
@@ -17,20 +25,21 @@ onMounted(async () => {
     return
   }
 
-  // If room is already loaded, skip
-  if (lobbyStore.currentRoom && lobbyStore.currentRoom.room_code === code) {
+  try {
+    await lobbyStore.joinRoom(code)
+  } catch (error) {
+    console.error('Failed to load room:', error)
+    router.push('/lobby')
     return
   }
 
-  // Otherwise, we should have joined the room already
-  // If not, redirect back to lobby
-  if (!lobbyStore.currentRoom) {
+  if (lobbyStore.currentRoom && lobbyStore.currentRoom.room_code !== code) {
     router.push('/lobby')
   }
 })
 
 onUnmounted(() => {
-  // Keep polling until user leaves the room explicitly
+  lobbyStore.stopPolling()
 })
 
 const handleCopyCode = async () => {
@@ -63,9 +72,11 @@ const handleCopyLink = async () => {
 
 const handleStartGame = async () => {
   try {
+    const code = lobbyStore.currentRoom?.room_code
     await lobbyStore.startGame()
-    // Navigation to GameView will be handled by task_16
-    router.push('/game')
+    if (code) {
+      router.push(`/game/${code}`)
+    }
   } catch (error) {
     console.error('Failed to start game:', error)
   }
@@ -111,11 +122,7 @@ const emptySeats = computed(() => {
         <div class="code-display">
           <div class="code-label">Room Code</div>
           <div class="code-value">{{ lobbyStore.currentRoom.room_code }}</div>
-          <button
-            class="btn-copy"
-            @click="handleCopyCode"
-            :class="{ 'copy-success': copySuccess === 'code' }"
-          >
+          <button class="btn-copy" @click="handleCopyCode" :class="{ 'copy-success': copySuccess === 'code' }">
             {{ copySuccess === 'code' ? '✓ Copied!' : 'Copy Code' }}
           </button>
         </div>
@@ -123,11 +130,7 @@ const emptySeats = computed(() => {
         <div class="code-display">
           <div class="code-label">Share Link</div>
           <div class="code-value-small">{{ lobbyStore.currentRoom.join_url }}</div>
-          <button
-            class="btn-copy"
-            @click="handleCopyLink"
-            :class="{ 'copy-success': copySuccess === 'link' }"
-          >
+          <button class="btn-copy" @click="handleCopyLink" :class="{ 'copy-success': copySuccess === 'link' }">
             {{ copySuccess === 'link' ? '✓ Copied!' : 'Copy Link' }}
           </button>
         </div>
@@ -137,24 +140,17 @@ const emptySeats = computed(() => {
       <div class="players-section">
         <h2 class="section-title">Players</h2>
         <div class="players-grid">
-          <div
-            v-for="(player, index) in lobbyStore.currentRoom.players"
-            :key="player.player_id"
-            class="player-card"
-          >
+          <div v-for="(player, index) in lobbyStore.currentRoom.players" :key="player.player_id" class="player-card">
             <div class="player-seat">{{ getPlayerSeatLabel(player.seat) }}</div>
             <div class="player-name">{{ player.display_name }}</div>
-            <div v-if="lobbyStore.isHost && player.player_id === lobbyStore.currentRoom.host_id" class="player-badge">
+            <div v-if="lobbyStore.isHost && player.player_id === lobbyStore.currentRoom.creator_id"
+              class="player-badge">
               Host
             </div>
           </div>
 
           <!-- Empty Seat Placeholders -->
-          <div
-            v-for="n in emptySeats"
-            :key="`empty-${n}`"
-            class="player-card player-empty"
-          >
+          <div v-for="n in emptySeats" :key="`empty-${n}`" class="player-card player-empty">
             <div class="player-seat">Seat {{ lobbyStore.currentRoom.players.length + n }}</div>
             <div class="player-name-empty">Waiting...</div>
           </div>
@@ -170,15 +166,10 @@ const emptySeats = computed(() => {
       <div class="action-section">
         <div v-if="lobbyStore.isHost" class="host-actions">
           <p class="action-hint">You are the host. Click "Start Game" when everyone is ready.</p>
-          <button
-            class="btn-primary btn-large"
-            @click="handleStartGame"
-            :disabled="lobbyStore.currentRoom.players.length < (maxPlayers || 2)"
-          >
-            {{ lobbyStore.currentRoom.players.length < (maxPlayers || 2)
-              ? `Waiting for ${emptySeats} more player${emptySeats !== 1 ? 's' : ''}...`
-              : 'Start Game' }}
-          </button>
+          <button class="btn-primary btn-large" @click="handleStartGame"
+            :disabled="lobbyStore.currentRoom.players.length < (maxPlayers || 2)">
+            {{ lobbyStore.currentRoom.players.length < (maxPlayers || 2) ? `Waiting for ${emptySeats} more
+              player${emptySeats !== 1 ? 's' : ''}...` : 'Start Game' }} </button>
         </div>
         <div v-else class="guest-actions">
           <p class="action-hint">Waiting for the host to start the game...</p>
