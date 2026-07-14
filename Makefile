@@ -245,7 +245,7 @@ deps:
 	@printf "$(BLUE)Installing/updating dependencies...$(NC)\n"
 	@cd backend && go mod tidy && go mod download
 	@cd web && npm install
-	@cd mobile && npm install
+	@cd mobile && bun install
 
 fmt:
 	@printf "$(BLUE)Formatting code...$(NC)\n"
