@@ -1,4 +1,4 @@
-# Truco Online
+# Truco Marreco
 
 Jogo de Truco Paulista multiplayer em tempo real com suporte para Web, Mobile e Backend em Go.
 
