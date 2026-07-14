@@ -3,7 +3,7 @@ version: '3.9'
 services:
   # PostgreSQL Database
   postgres:
-    image: postgres:15-alpine
+    image: timescale/timescaledb-ha:pg16
     container_name: truco-postgres
     environment:
       POSTGRES_DB: truco_dev
